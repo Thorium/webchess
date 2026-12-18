@@ -1326,6 +1326,41 @@
 				<form name="endedGames" action="chess.php" method="post">
 				<div class="form-block">
                                         <h1><?php echo gettext("View finished games");?></h1>
+<?php
+	/* score of the logged-in player over his finished games: won : remis : lost
+	 * (games against oneself are neither won nor lost and are not counted)
+	 */
+	$scoreWon = 0;
+	$scoreRemis = 0;
+	$scoreLost = 0;
+
+	$tmpScoreGames = db_all("SELECT whitePlayer, gameMessage, messageFrom FROM " . $CFG_TABLE[games] . " WHERE gameMessage IN ('draw', 'stalemate', 'playerResigned', 'checkMate') AND (whitePlayer = ? OR blackPlayer = ?) AND whitePlayer <> blackPlayer", [$_SESSION['playerID'], $_SESSION['playerID']]);
+
+	foreach ($tmpScoreGames as $tmpScoreGame)
+	{
+		$tmpScoreColor = ($tmpScoreGame['whitePlayer'] == $_SESSION['playerID']) ? "white" : "black";
+
+		if ($tmpScoreGame['gameMessage'] == "checkMate")
+		{
+			/* messageFrom is the player who delivered the mate */
+			if ($tmpScoreGame['messageFrom'] == $tmpScoreColor)
+				$scoreWon++;
+			else
+				$scoreLost++;
+		}
+		else if ($tmpScoreGame['gameMessage'] == "playerResigned")
+		{
+			/* messageFrom is the player who resigned */
+			if ($tmpScoreGame['messageFrom'] == $tmpScoreColor)
+				$scoreLost++;
+			else
+				$scoreWon++;
+		}
+		else
+			$scoreRemis++;
+	}
+?>
+                                                <div class="inputlabel" id="gameScore" style="padding-bottom:10px;"><?php echo gettext("games won : remis : games lost");?> &nbsp; <?php echo $scoreWon . ":" . $scoreRemis . ":" . $scoreLost;?></div>
                                                 <div class="inputlabel"><?php echo gettext("Select a game to view");?></div>
                                                 
 						<table>
@@ -1409,7 +1444,23 @@
 				else if ($tmpGame['gameMessage'] == "stalemate")
 					echo("</td><td>&frac12;-&frac12; (" . gettext("stalemate") . ")");
 				else if ($tmpGame['gameMessage'] == "playerResigned")
-					echo("</td><td>".gettext($tmpGame['messageFrom'])." " . gettext("resigned"));
+				{
+					/* messageFrom holds the colour of the player who resigned */
+					$resignerID = ($tmpGame['messageFrom'] == "white") ? $tmpGame['whitePlayer'] : $tmpGame['blackPlayer'];
+
+					if ($resignerID == $_SESSION['playerID'])
+						echo("</td><td>" . gettext("you resigned"));
+					else
+					{
+						$resignerNick = db_value("SELECT nick FROM " . $CFG_TABLE[players] . " WHERE playerID = ?", [$resignerID]);
+
+						/* fall back to the colour if the player no longer exists */
+						if ($resignerNick === null || $resignerNick === '')
+							$resignerNick = $tmpGame['messageFrom'];
+
+						echo("</td><td>" . sprintf(gettext("%s resigned"), h($resignerNick)));
+					}
+				}
 				else if (($mygames != "") && ($tmpGame['gameMessage'] == "checkMate") && ($tmpGame['messageFrom'] == $tmpColor))
 					echo("</td><td>" . gettext("Checkmate, you won!"));
 				else if (($mygames != "") && ($tmpGame['gameMessage'] == "checkMate"))
