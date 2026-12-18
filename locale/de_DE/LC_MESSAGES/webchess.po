@@ -668,6 +668,10 @@ msgstr "Sehen Sie fertigen Spiele"
 msgid "Select a game to view"
 msgstr "Wählen Sie ein Spiel zu sehen"
 
+#: C:\projects\chess\webchess/mainmenu.php:1364
+msgid "games won : remis : games lost"
+msgstr "Spiele gewonnen : Remis : Spiele verloren"
+
 #: C:\projects\chess\webchess/mainmenu.php:1307
 msgid "Finished games"
 msgstr "Beendete Spiele"
@@ -683,6 +687,15 @@ msgstr "Patt"
 #: C:\projects\chess\webchess/mainmenu.php:1386
 msgid "resigned"
 msgstr "resignierten"
+
+#: C:\projects\chess\webchess/mainmenu.php:1418
+msgid "you resigned"
+msgstr "Sie haben aufgegeben"
+
+#: C:\projects\chess\webchess/mainmenu.php:1427
+#, php-format
+msgid "%s resigned"
+msgstr "%s hat aufgegeben"
 
 #: C:\projects\chess\webchess/mainmenu.php:1388
 msgid "Checkmate, you won!"
